@@ -120,3 +120,19 @@ jobs:
           git config user.email "abidakram01@users.noreply.github.com"
           git commit -m "Sync upstream Mailflare ${{ steps.prepare.outputs.new_tag }} into boomly"
           git push origin HEAD:boomly
+
+      - name: Report sync failure
+        if: failure() && steps.prepare.outputs.have_update == 'true' && steps.prepare.outputs.apply_failed != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TITLE="Boomly upstream sync failed: ${{ steps.prepare.outputs.new_tag }}"
+          BODY="Automatic merge of upstream ${{ steps.prepare.outputs.new_tag }} failed verification (install, lint, build or tests). Nothing was pushed to boomly. Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          EXISTING=$(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "$BODY"
+          else
+            gh issue create --title "$TITLE" --body "$BODY"
+          fi
