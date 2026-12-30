@@ -8,7 +8,7 @@ export const SHARED_SYSTEM_FROM = "SYSTEM_EMAIL_FROM";
 
 export type SystemSenderCandidate = { provider: string; variable: string; address: string; name: string; hostname: string };
 
-/** `no-reply@example.com` or `Boomly <no-reply@example.com>`; null when it is not an address. */
+/** `no-reply@example.com` or `BoomlyMail <no-reply@example.com>`; null when it is not an address. */
 export function parseSystemFrom(value: string | undefined | null): { address: string; name: string | null; hostname: string } | null {
 	const text = value?.trim();
 	if (!text) return null;
@@ -29,7 +29,7 @@ export function systemSenderCandidates(env: Readonly<Record<string, string | und
 		const own = parseSystemFrom(env[variable]);
 		const parsed = own ?? parseSystemFrom(env[SHARED_SYSTEM_FROM]);
 		if (!parsed) continue;
-		candidates.push({ provider, variable: own ? variable : SHARED_SYSTEM_FROM, address: parsed.address, name: parsed.name ?? "Boomly", hostname: parsed.hostname });
+		candidates.push({ provider, variable: own ? variable : SHARED_SYSTEM_FROM, address: parsed.address, name: parsed.name ?? "BoomlyMail", hostname: parsed.hostname });
 	}
 	return candidates;
 }

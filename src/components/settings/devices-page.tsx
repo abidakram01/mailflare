@@ -4,7 +4,7 @@ import { useLanguage } from "@/components/language-provider";
 import { DeviceSettings } from "@/components/settings/device-settings";
 import { SettingsPage } from "@/components/settings/settings-page";
 
-/** Phones and tablets signed in with the Mailflare app, as a list without a surrounding box. */
+/** Phones and tablets signed in with the BoomlyMail app, as a list without a surrounding box. */
 export function DevicesPage() {
 	const { t } = useLanguage();
 	return (

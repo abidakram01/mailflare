@@ -48,7 +48,7 @@ test("rows are plain events with no mailbox, invitation sender or response statu
 	assert.equal(plan.imported, 1);
 });
 
-test("an event already on the calendar is skipped, by import id, invitation id or Mailflare's own id", async () => {
+test("an event already on the calendar is skipped, by import id, invitation id or BoomlyMail's own id", async () => {
 	const g = group("a");
 	const [entry] = await planned("u1", [g]);
 	assert.equal(planCalendarImportRows([entry], new Set([entry.ids.masterId]), "u1", "#000").skipped, 1);

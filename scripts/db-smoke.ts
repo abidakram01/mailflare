@@ -418,7 +418,7 @@ check("contact seeding links each manual contact to its own card and finishes", 
 check("contact seeding skips an address that is already on a card", seedLinks.find((row) => row.email === "seed3@example.com")?.card === null);
 
 const [settings] = await db.select().from(appSettings).where(eq(appSettings.id, "default"));
-check("seed rows present", settings?.appName === "Mailflare");
+check("seed rows present", settings?.appName === "BoomlyMail");
 
 await db.delete(users).where(eq(users.id, userId));
 const remaining = await db.all<{ n: number }>(sql`SELECT count(*) AS n FROM messages WHERE user_id = ${userId}`);

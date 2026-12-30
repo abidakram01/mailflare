@@ -1,6 +1,6 @@
-# Self-hosting Mailflare (Docker)
+# Self-hosting BoomlyMail (Docker)
 
-Run Mailflare as one container on your own server instead of Cloudflare Workers. The container includes the database (SQLite), file storage, job queue, real-time updates, backups and an SMTP listener.
+Run BoomlyMail as one container on your own server instead of Cloudflare Workers. The container includes the database (SQLite), file storage, job queue, real-time updates, backups and an SMTP listener.
 
 ## Prerequisites
 
@@ -111,7 +111,7 @@ The relay posts signed messages to `/api/inbound` and applies the server's rejec
 | Cloudflare Email Sending (REST API, no Workers plan) | `CF_ACCOUNT_ID` and `CF_TOKEN` with Email Sending: Edit; the zone must have Email Sending set up |
 | Resend or Amazon SES, per domain | Credentials on the domain page or in the variables below; see [providers](providers.md) |
 
-Set `SMTP_TLS_REJECT_UNAUTHORIZED=false` only for a relay with a self-signed certificate on a private network. Per-domain Resend or SES needs `CF_TOKEN` so Mailflare can manage DNS, and `APP_URL` for receiving.
+Set `SMTP_TLS_REJECT_UNAUTHORIZED=false` only for a relay with a self-signed certificate on a private network. Per-domain Resend or SES needs `CF_TOKEN` so BoomlyMail can manage DNS, and `APP_URL` for receiving.
 
 ## Automatic DNS setup (optional)
 

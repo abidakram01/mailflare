@@ -146,7 +146,7 @@ async function main() {
 	const selected = catalog.filter((plugin) => ids.includes(plugin.id));
 	const entry = oldNameMap(catalog).get(list?.entry ?? "app-email") ?? list?.entry ?? "app-email";
 	if (list?.entry && !selected.some((plugin) => plugin.id === entry && plugin.app)) console.warn(`"entry" in mailflare.config.json names "${entry}", which is not an app in this build; accounts open the default page`);
-	// An app may open its own address, but not one Mailflare serves itself or another app owns.
+	// An app may open its own address, but not one BoomlyMail serves itself or another app owns.
 	const coreAddresses = scanCorePaths(root);
 	validateAppPaths(selected, coreAddresses);
 	validateSettingAddresses(selected, root);

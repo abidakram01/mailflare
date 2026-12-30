@@ -14,7 +14,7 @@ export function BrandingProvider({ children, initialBranding }: { children: Reac
 	function applyBranding(nextBranding: Branding) {
 		setBranding(nextBranding);
 		setIconVersion(Date.now());
-		if (document.title === "Boomly" || document.title === branding.appName) {
+		if (document.title === "BoomlyMail" || document.title === branding.appName) {
 			document.title = nextBranding.appName;
 		}
 	}

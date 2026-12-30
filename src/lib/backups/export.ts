@@ -519,8 +519,8 @@ async function applyDatabaseBackup(db: D1Database, content: ArrayBuffer, options
 
 export function parseDatabaseBackup(content: ArrayBuffer): DatabaseBackupDocument {
 	let value: unknown;
-	try { value = JSON.parse(new TextDecoder().decode(content)); } catch { throw new Error("The selected file is not a valid Boomly backup"); }
-	if (!isDatabaseBackupDocument(value)) throw new Error("The selected file is not a valid Boomly backup");
+	try { value = JSON.parse(new TextDecoder().decode(content)); } catch { throw new Error("The selected file is not a valid BoomlyMail backup"); }
+	if (!isDatabaseBackupDocument(value)) throw new Error("The selected file is not a valid BoomlyMail backup");
 	return value;
 }
 

@@ -155,8 +155,8 @@ export function planChanges(input: PlanInput): ChangePlan {
 
 	for (const candidate of candidates.values()) {
 		const { entry } = candidate;
-		if (entry.mailflare && !satisfies(coreVersion, entry.mailflare)) plan.problems.push(`${entry.name} needs Boomly ${entry.mailflare}; this is ${coreVersion}. Update Boomly first`);
-		if (entry.sdk && !satisfies(sdkVersion, entry.sdk)) plan.problems.push(`${entry.name} needs plugin SDK ${entry.sdk}; this is ${sdkVersion}. Update Boomly first`);
+		if (entry.mailflare && !satisfies(coreVersion, entry.mailflare)) plan.problems.push(`${entry.name} needs BoomlyMail ${entry.mailflare}; this is ${coreVersion}. Update BoomlyMail first`);
+		if (entry.sdk && !satisfies(sdkVersion, entry.sdk)) plan.problems.push(`${entry.name} needs plugin SDK ${entry.sdk}; this is ${sdkVersion}. Update BoomlyMail first`);
 		if (entry.app) {
 			const others = [...finalPlugins.values()].filter((other) => other.id !== entry.id && other.app).map((other) => ({ id: other.id, name: other.name, app: other.app }));
 			plan.problems.push(...(appAddressProblems({ id: entry.id, name: entry.name, app: entry.app }, others, core) as string[]));
@@ -188,7 +188,7 @@ export function planChanges(input: PlanInput): ChangePlan {
 		if (ownsData && !(id in DEFAULT_PLUGINS) && request.keepData?.[id] !== false) {
 			// Still listed, so the screen can offer to delete the data; the problem keeps it from being saved as it is.
 			plan.remove.push({ id, name: plugin.name, ownsData, keepData: true });
-			plan.problems.push(`${plugin.name} keeps data and is not part of the starter set, so Boomly could not find that data after it is removed. Choose to delete its data with it, or keep it installed`);
+			plan.problems.push(`${plugin.name} keeps data and is not part of the starter set, so BoomlyMail could not find that data after it is removed. Choose to delete its data with it, or keep it installed`);
 			continue;
 		}
 		plan.remove.push({ id, name: plugin.name, ownsData, keepData: request.keepData?.[id] !== false });

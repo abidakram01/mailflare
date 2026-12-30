@@ -44,7 +44,7 @@ test("a handler is served only below the folders its app claims", () => {
 	assert.equal(matchAppRoute(keys, claims, ["nothing"]), null);
 });
 
-test("an app cannot take an address Mailflare serves itself", () => {
+test("an app cannot take an address BoomlyMail serves itself", () => {
 	const core = scanCorePaths(root);
 	const app = (over) => ({ id: "app-x", kind: "app", name: "X", app: { href: "/x", order: 1, routes: [], pages: [], ...over } });
 	assert.doesNotThrow(() => validateAppPaths([app({ routes: ["x-api"] })], core));

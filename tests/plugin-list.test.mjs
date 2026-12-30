@@ -77,7 +77,7 @@ test("a plugin list builds exactly those plugins, and an unknown id only warns",
 });
 
 test("incompatible plugins fail the build", () => {
-	assert.throws(() => selectPlugins({ catalog, preset: "full", list: null, coreVersion: "9.0.0" }), /supports Mailflare/);
+	assert.throws(() => selectPlugins({ catalog, preset: "full", list: null, coreVersion: "9.0.0" }), /supports BoomlyMail/);
 });
 
 test("list file parsing", () => {
@@ -163,7 +163,7 @@ test("reading and writing the list file", async () => {
 	};
 	assert.deepEqual(await readListFile(target, ok), { text: '{"include":["é"]}', sha: "abc" });
 	await writeListFile(target, "é", "abc", ok);
-	assert.deepEqual(JSON.parse(calls[1][1].body), { message: "Update the Boomly plugin list", content: Buffer.from("é").toString("base64"), sha: "abc", branch: "main" });
+	assert.deepEqual(JSON.parse(calls[1][1].body), { message: "Update the BoomlyMail plugin list", content: Buffer.from("é").toString("base64"), sha: "abc", branch: "main" });
 
 	const missingFile = async (url) => (url.includes("/contents/") ? new Response("{}", { status: 404 }) : Response.json({}));
 	assert.equal(await readListFile(target, missingFile), null);
@@ -242,7 +242,7 @@ test("version ranges between items fail the build naming both sides, soft ones o
 });
 
 test("a hard range on the system fails the build", () => {
-	assert.throws(() => selectPlugins({ catalog: [{ id: "app-email", kind: "app", required: true, mailflare: "^2.0.0", requires: [] }], preset: "full", coreVersion: "1.0.0" }), /supports Mailflare \^2\.0\.0, not 1\.0\.0/);
+	assert.throws(() => selectPlugins({ catalog: [{ id: "app-email", kind: "app", required: true, mailflare: "^2.0.0", requires: [] }], preset: "full", coreVersion: "1.0.0" }), /supports BoomlyMail \^2\.0\.0, not 1\.0\.0/);
 });
 
 test("a build names one storage", () => {

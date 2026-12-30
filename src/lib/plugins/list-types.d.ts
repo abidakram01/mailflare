@@ -16,7 +16,7 @@ export type AppEntry = {
 	routes: string[];
 	/** Address prefixes the app owns besides `href`: it serves everything below them. */
 	pages: string[];
-	/** The admin and user settings screens the app registers. Older Mailflare ignores it. */
+	/** The admin and user settings screens the app registers. Older BoomlyMail ignores it. */
 	settings?: AppSettingDeclaration[];
 };
 
@@ -88,14 +88,14 @@ export type CatalogPlugin = {
 	functions?: string[];
 	/** When set, "Remove data" is refused with this text. */
 	cleanupBlocked?: string;
-	/** `empty`: "Remove data" deletes every row and keeps the (empty) tables, because the rest of Mailflare holds foreign keys into them. Default: the tables are dropped. */
+	/** `empty`: "Remove data" deletes every row and keeps the (empty) tables, because the rest of BoomlyMail holds foreign keys into them. Default: the tables are dropped. */
 	dataRemoval?: "drop" | "empty";
 };
 
-/** An address Mailflare itself serves: a page, an API route or a file in `public`. Written by the resolver so Admin can tell what is taken. */
+/** An address BoomlyMail itself serves: a page, an API route or a file in `public`. Written by the resolver so Admin can tell what is taken. */
 export type CoreAddress = { segments: string[]; catchAll: boolean; file: string; owner?: string };
 
-export type PluginCatalog = { buildId: string; coreVersion: string; /** The GitHub account that holds plugins named without an owner. */ organization?: string; preset: string | null; /** The app an account opens first (`entry` in `mailflare.config.json`). */ entry?: string; /** What Mailflare serves itself: `pages` by browser address, `api` by address below /api. */ coreAddresses?: { pages: CoreAddress[]; api: CoreAddress[] }; included: string[]; available: CatalogPlugin[]; /** Tables outside the core schema, in restore order. */ pluginTableOrder?: string[] };
+export type PluginCatalog = { buildId: string; coreVersion: string; /** The GitHub account that holds plugins named without an owner. */ organization?: string; preset: string | null; /** The app an account opens first (`entry` in `mailflare.config.json`). */ entry?: string; /** What BoomlyMail serves itself: `pages` by browser address, `api` by address below /api. */ coreAddresses?: { pages: CoreAddress[]; api: CoreAddress[] }; included: string[]; available: CatalogPlugin[]; /** Tables outside the core schema, in restore order. */ pluginTableOrder?: string[] };
 
 export type PluginUsage = { used: boolean; reason: string | null };
 

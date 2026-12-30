@@ -1,15 +1,15 @@
-<img src="public/icon-192.png" alt="Mailflare" width="96" />
+<img src="public/icon-192.png" alt="BoomlyMail" width="96" />
 
 
-# Mailflare
+# BoomlyMail
 
 _(previously hieunc229/mailflare)_
 
-Mailflare is a self-hosted alternative to Google Workspace, deploy to Cloudflare, Vercel or Docker. Comes with apps like **Email** with custom domains, **Calendar, Drive, Booking, Calls** with **built-in AI agents**. Or use [skills](#skills) to create your own apps and features
+BoomlyMail is a self-hosted alternative to Google Workspace, deploy to Cloudflare, Vercel or Docker. Comes with apps like **Email** with custom domains, **Calendar, Drive, Booking, Calls** with **built-in AI agents**. Or use [skills](#skills) to create your own apps and features
 
 
 
-**Don't want to manage a deployment?** Try [Cowork.inc](https://cowork.inc?ref=github), official managed Mailflare platform with high-deliverability email.
+**Don't want to manage a deployment?** Try [Cowork.inc](https://cowork.inc?ref=github), official managed BoomlyMail platform with high-deliverability email.
 
 <img src="screenshots/cover.png" alt="Mail">
 
@@ -25,12 +25,12 @@ Mailflare is a self-hosted alternative to Google Workspace, deploy to Cloudflare
 
 ## Skills
 
-Teach your AI agent to work with Mailflare ([Agent Skills](skills/README.md)):
+Teach your AI agent to work with BoomlyMail ([Agent Skills](skills/README.md)):
 
 | Skill | Use it for |
 | --- | --- |
 | `create` | Say what you want. Your agent builds it as a plugin. |
-| `deploy` | Put Mailflare online, update it and install plugins. |
+| `deploy` | Put BoomlyMail online, update it and install plugins. |
 | `manage` | Domains, mailboxes, accounts, plugins and backups. |
 
 ```bash
@@ -39,7 +39,7 @@ npx skills add coworkinc/skills
 
 ## Features
 
-Mailflare has a built-in AI agent and MCP (Model Context Protocol) support to work with your AI Agents
+BoomlyMail has a built-in AI agent and MCP (Model Context Protocol) support to work with your AI Agents
 
 Admins get an activity log, with a switch for each type of activity.
 
@@ -66,7 +66,7 @@ Below are apps and plugins available
 <details>
 <summary><strong>Plugins</strong></summary>
 
-Plugins add to Mailflare. Turn them on or off in Admin.
+Plugins add to BoomlyMail. Turn them on or off in Admin.
 
 | Type | Available |
 | --- | --- |
@@ -78,7 +78,7 @@ Plugins add to Mailflare. Turn them on or off in Admin.
 
 </details>
 
-Mailflare supports 34 languages: English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, Nederlands, Polski, Українська, Русский, Türkçe, 中文（简体）, 日本語, 한국어, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, हिन्दी, বাংলা, मराठी, తెలుగు, தமிழ், ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ, සිංහල, Kiswahili, Hausa, plus العربية, اردو and فارسی (right-to-left).
+BoomlyMail supports 34 languages: English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, Nederlands, Polski, Українська, Русский, Türkçe, 中文（简体）, 日本語, 한국어, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, हिन्दी, বাংলা, मराठी, తెలుగు, தமிழ், ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ, සිංහල, Kiswahili, Hausa, plus العربية, اردو and فارسی (right-to-left).
 
 ## File storage
 
@@ -180,7 +180,7 @@ Next: [self-hosting guide](docs/deploy-docker.md).
 Paste this into an AI agent that has terminal access (Claude Code, Codex, Cursor and similar):
 
 ```text
-Install Mailflare for me from https://github.com/coworkinc/mailflare.
+Install BoomlyMail for me from https://github.com/coworkinc/mailflare.
 
 1. Read README.md and the guides in docs/ first.
 2. Ask me these, one at a time. Offer the default (first option) and let me choose:
@@ -230,7 +230,7 @@ A schema change needs a migration for each database type. See [migrations](docs/
 
 ## Documentation
 
-### Using Mailflare
+### Using BoomlyMail
 
 - [Getting started](docs/usage/getting-started.md)
 - [Writing and sending email](docs/usage/email.md)

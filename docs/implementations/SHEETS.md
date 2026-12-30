@@ -2,7 +2,7 @@
 
 Product and implementation plan for `coworkinc/sheets` · December 18, 2026 · Proposed
 
-Sheets is a collaborative spreadsheet app for Mailflare. Start with a blank grid, a file, or a conversation. Use AI to turn messages into rows, write formulas, explain changes, and prepare replies. Every result should be something people can inspect and keep editing with ordinary spreadsheet tools.
+Sheets is a collaborative spreadsheet app for BoomlyMail. Start with a blank grid, a file, or a conversation. Use AI to turn messages into rows, write formulas, explain changes, and prepare replies. Every result should be something people can inspect and keep editing with ordinary spreadsheet tools.
 
 ## The first experience to build
 
@@ -72,9 +72,9 @@ Answers and explanations require no write permission. Only authorized editors ca
 - **Sheets to Mail.** Draft from a row, paste a formatted range, attach a snapshot, or insert a workbook link. Show which recipients can open a link. Keep access grants separate. For mail merge, preview each recipient's rendered draft and use Mail's existing review and delivery flow.
 - **Drive.** Open supported files and save exported copies when Drive is available. Keep one canonical workbook in Sheets. Label exports as snapshots. With Email or Drive disabled, hide the corresponding actions and allow local file import.
 
-## Implementation in Mailflare
+## Implementation in BoomlyMail
 
-Build `coworkinc/sheets` as an independently released app using the [plugin contract](../releasing-a-plugin.md). Keep Email and Drive optional. Use Mailflare authentication, design system, icons, localization, themes, and app lifecycle through the SDK. No separate sign-in.
+Build `coworkinc/sheets` as an independently released app using the [plugin contract](../releasing-a-plugin.md). Keep Email and Drive optional. Use BoomlyMail authentication, design system, icons, localization, themes, and app lifecycle through the SDK. No separate sign-in.
 
 | Area | Proposed implementation |
 | --- | --- |
@@ -86,13 +86,13 @@ Build `coworkinc/sheets` as an independently released app using the [plugin cont
 | Storage | Store workbook metadata, access grants, tabs, sparse cell blocks, revisions, comments, source references, and refresh rules in app-owned tables. Declare tables and file keys for backup and cleanup. Plan migrations and restore coverage for SQLite/D1, PostgreSQL, and MySQL. |
 | AI | Reuse the [configured assistant](../email-assistant-and-mcp.md), model controls, and usage reporting. Register bounded tools for inspecting ranges, calculating aggregates, and proposing operations. Keep approval in the user interface. If the host lacks a provider interface for the editor, start with the existing assistant and a link to the in-workbook review. |
 
-**Release issue to resolve early.** The [build resolver](../../scripts/resolve-plugins-utils.mjs) accepts an explicit `coworkinc/sheets` pin. The [admin list writer](../../src/lib/plugins/list-utils.ts) shortens same-organization repositories to an ID. A bare `sheets` resolves to `coworkinc/plugin-sheets`. Use an explicit repository pin for the release prototype. Before offering admin-managed updates, confirm the full install and update path preserves the requested repository. Any change to Mailflare's naming behavior needs separate approval.
+**Release issue to resolve early.** The [build resolver](../../scripts/resolve-plugins-utils.mjs) accepts an explicit `coworkinc/sheets` pin. The [admin list writer](../../src/lib/plugins/list-utils.ts) shortens same-organization repositories to an ID. A bare `sheets` resolves to `coworkinc/plugin-sheets`. Use an explicit repository pin for the release prototype. Before offering admin-managed updates, confirm the full install and update path preserves the requested repository. Any change to BoomlyMail's naming behavior needs separate approval.
 
 ## Delivery order
 
 | Milestone | Scope | Demonstration required to move on |
 | --- | --- | --- |
-| 0 · Feasibility | Package resolution, grid and calculation prototypes, SDK integration, representative files | Open a workbook in Mailflare, edit and recalculate 100,000 populated cells, and show an authorized proposal from the assistant. Record performance and file conversion losses. |
+| 0 · Feasibility | Package resolution, grid and calculation prototypes, SDK integration, representative files | Open a workbook in BoomlyMail, edit and recalculate 100,000 populated cells, and show an authorized proposal from the assistant. Record performance and file conversion losses. |
 | 1 · Private alpha | Home, multiple tabs, editing, core formulas, basic formatting, sort and filter, undo, autosave, CSV, message extraction, formula help, preview and apply | Build the first quote comparison, correct one extraction, change quantity, undo the AI batch, and reopen with the expected values. Repeat manual editing with AI disabled. |
 | 2 · Team beta | Roles, live editing, comments, history, protected ranges, validation, private filters, charts, AI cleanup and analysis, draft replies | Two users edit concurrently, recover from a conflict, and trace a chart to its inputs. A workbook-only viewer cannot open the source mail. |
 | 3 · General release | XLSX compatibility report, pivots, conditional formatting, print and PDF, mobile editing, Drive, multi-message updates, accessibility and recovery | Complete the supplier workflow, round-trip representative workbooks with explicit warnings, and restore a shared workbook with its permissions and history. |

@@ -33,7 +33,7 @@ export function SidebarFooter() {
   );
 }
 
-/** The "Powered by Boomly vX" credit, shared by the mail and Drive sidebars. */
+/** The "Powered by BoomlyMail vX" credit, shared by the mail and Drive sidebars. */
 export function PoweredBy(_props: { className?: string }) {
 	return null;
 }

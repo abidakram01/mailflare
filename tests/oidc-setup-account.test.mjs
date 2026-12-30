@@ -20,7 +20,7 @@ test("a new account may leave the password out and carry a personal email for th
 test("the setup link keeps its token in the fragment and the email carries it in text and html", () => {
 	const link = utils.setupLinkUrl("https://mail.test", "oss_abc12345");
 	assert.equal(link, "https://mail.test/sso-setup#oss_abc12345");
-	const mail = utils.buildSsoSetupEmail((key, vars) => (vars ? key + JSON.stringify(vars) : key), { email: "a@b.test", appName: "Mailflare", label: "Acme", link, days: 7 });
+	const mail = utils.buildSsoSetupEmail((key, vars) => (vars ? key + JSON.stringify(vars) : key), { email: "a@b.test", appName: "BoomlyMail", label: "Acme", link, days: 7 });
 	assert.ok(mail.text.includes(link));
 	assert.ok(mail.html.includes(`href="${link}"`));
 	assert.ok(mail.subject.startsWith("oidc.setupMail.subject"));

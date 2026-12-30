@@ -1,4 +1,4 @@
-# Mailflare design system
+# BoomlyMail design system
 
 Import everything from `@/design-system`. Icons come from `@/components/icons`. Class merging is `cn()` from `@/lib/utils`.
 

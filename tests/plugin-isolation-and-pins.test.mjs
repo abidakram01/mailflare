@@ -108,7 +108,7 @@ test("the build fetches each pinned release into its versioned folder, points th
 	const manifest = JSON.parse(readFileSync(join(folder, "package.json"), "utf8"));
 	writeFileSync(join(folder, "package.json"), JSON.stringify({ ...manifest, mailflare: { ...manifest.mailflare, repository: "other/app-demo" } }));
 	assert.deepEqual(fetchPinnedPlugins({ root, pins, base }), { added: [], updated: ["app-demo"] }, "same version from another repository");
-	// A folder downloaded by an older Mailflare takes its versioned name without a new download.
+	// A folder downloaded by an older BoomlyMail takes its versioned name without a new download.
 	const versioned = join(root, "extensions", "plugin-app-demo@1.0.0");
 	unlinkSync(folder);
 	renameSync(versioned, folder);

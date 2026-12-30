@@ -50,7 +50,7 @@ export function versionOfTag(tag: string): string | null {
 
 type Installed = Pick<CatalogPlugin, "id" | "name" | "version">;
 
-/** The apps in the build and what Boomly serves itself: what an app release has to fit next to. */
+/** The apps in the build and what BoomlyMail serves itself: what an app release has to fit next to. */
 export type TakenAddresses = { others: Pick<CatalogPlugin, "id" | "name" | "app">[]; core: { pages: CoreAddress[]; api: CoreAddress[] } };
 
 export function takenAddresses(catalog: Pick<PluginCatalog, "available" | "included" | "coreAddresses">): TakenAddresses {
@@ -59,7 +59,7 @@ export function takenAddresses(catalog: Pick<PluginCatalog, "available" | "inclu
 }
 
 /**
- * What stops an app from taking the addresses it names: Boomly's own pages and routes, and the apps in the build.
+ * What stops an app from taking the addresses it names: BoomlyMail's own pages and routes, and the apps in the build.
  * First in, first served: the app that is already there keeps the address. Empty for anything that is not an app.
  */
 export function addressProblems(plugin: Pick<CatalogPlugin, "id" | "name"> & { app?: { href?: string; pages?: string[]; routes?: string[] } | null }, taken: TakenAddresses): string[] {
@@ -74,7 +74,7 @@ export function assessRelease(input: { release: PluginRelease; installed: Instal
 	let core = false;
 	let dependency = false;
 	if (release.mailflare && !satisfies(coreVersion, release.mailflare)) {
-		problems.push(`Needs Boomly ${release.mailflare}; this is ${coreVersion}`);
+		problems.push(`Needs BoomlyMail ${release.mailflare}; this is ${coreVersion}`);
 		core = true;
 	}
 	if (release.sdk && !satisfies(sdkVersion, release.sdk)) {
@@ -95,7 +95,7 @@ export function assessRelease(input: { release: PluginRelease; installed: Instal
 	const base = { version: release.version, direction, fits: problems.length === 0, problems, notes: release.notes } as const;
 	if (problems.length) {
 		return { ...base, warning: null, options: [
-			...(core ? [{ id: "update-core-first" as const, label: "Update Boomly first, then choose this release", recommended: true }] : []),
+			...(core ? [{ id: "update-core-first" as const, label: "Update BoomlyMail first, then choose this release", recommended: true }] : []),
 			...(dependency ? [{ id: "update-dependency-first" as const, label: "Update the plugin it depends on first, then choose this release", recommended: !core }] : []),
 			{ id: "cancel", label: "Cancel" },
 		] };

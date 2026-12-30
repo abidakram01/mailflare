@@ -1,6 +1,6 @@
-# Deploying Mailflare to Vercel
+# Deploying BoomlyMail to Vercel
 
-Run Mailflare on Vercel with a hosted database and file storage. [Cloudflare](deploy-cloudflare.md) and [Docker](deploy-docker.md) are recommended; Vercel needs more services and has [limits](#limits).
+Run BoomlyMail on Vercel with a hosted database and file storage. [Cloudflare](deploy-cloudflare.md) and [Docker](deploy-docker.md) are recommended; Vercel needs more services and has [limits](#limits).
 
 ## Prerequisites
 
@@ -32,7 +32,7 @@ Preview deployments need their own database, storage and `APP_URL`.
 
 Choose one:
 
-- **Connect in Vercel.** Add Turso from the Marketplace, press **Connect Project** and keep the default prefix. Mailflare reads `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Databases that set `DATABASE_URL` (such as Neon) also work.
+- **Connect in Vercel.** Add Turso from the Marketplace, press **Connect Project** and keep the default prefix. BoomlyMail reads `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Databases that set `DATABASE_URL` (such as Neon) also work.
 - **Set it yourself.** `DATABASE_URL`, plus `DATABASE_AUTH_TOKEN` for Turso. `DATABASE_URL` wins over the Turso variables.
 
 > **Warning: turn database branching off.** With **Create database branch for deployment** on, each deployment gets its own copy, and saved data (including first setup) is missing in the next one. Uncheck it, at least for Production. To change it, disconnect the database, reconnect without it and redeploy. Data in old branches is not copied back.
@@ -46,7 +46,7 @@ Choose one:
 
 | Option | Setup |
 | --- | --- |
-| Vercel Blob | **Storage** tab → create a store with **Private** access → connect with the default prefix. Mailflare reads `BLOB_STORE_ID` or `BLOB_READ_WRITE_TOKEN`. No CORS needed. A public store does not work. |
+| Vercel Blob | **Storage** tab → create a store with **Private** access → connect with the default prefix. BoomlyMail reads `BLOB_STORE_ID` or `BLOB_READ_WRITE_TOKEN`. No CORS needed. A public store does not work. |
 | AWS S3 | `COWORKINC_S3_BUCKET`, `COWORKINC_S3_REGION`, `COWORKINC_S3_ACCESS_KEY_ID`, `COWORKINC_S3_SECRET_ACCESS_KEY`, then [CORS](#bucket-cors) |
 | Other S3-compatible | The same plus `COWORKINC_S3_PROVIDER` (and `COWORKINC_S3_ENDPOINT` for `custom`), see [storage](deployment.md#object-storage-r2-backblaze-b2-or-aws-s3), then [CORS](#bucket-cors) |
 | Backblaze B2 | The four `B2_*` variables, then [CORS](#bucket-cors) |
@@ -78,7 +78,7 @@ If it seems stuck:
 
 ### Five-minute schedule
 
-Reminders, imports, promotions sorting, auto-update and cleanup run every five minutes. Hobby allows only daily cron, so Mailflare schedules its own next run with a delayed queue message. Start it after deploying:
+Reminders, imports, promotions sorting, auto-update and cleanup run every five minutes. Hobby allows only daily cron, so BoomlyMail schedules its own next run with a delayed queue message. Start it after deploying:
 
 ```bash
 curl https://mail.example.com/api/internal/cron/frequent -H "Authorization: Bearer $CRON_SECRET"
@@ -118,7 +118,7 @@ Vercel cannot accept SMTP. Choose one:
 1. Deploy [`deploy/cloudflare-email-relay`](../deploy/cloudflare-email-relay/README.md). Set its `MAILFLARE_URL` to your deployment.
 2. Give both the same `INBOUND_WEBHOOK_SECRET`.
 3. Route the catch-all to the relay.
-4. If Mailflare manages the zone with `CF_TOKEN`, set `CF_EMAIL_WORKER_NAME=mailflare-email-relay`.
+4. If BoomlyMail manages the zone with `CF_TOKEN`, set `CF_EMAIL_WORKER_NAME=mailflare-email-relay`.
 
 Redeploy an older relay: only the current one delivers messages over 4 MB.
 

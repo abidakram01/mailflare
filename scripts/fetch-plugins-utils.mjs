@@ -74,7 +74,7 @@ function readManifest(directory) {
 	return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
 }
 
-/** Older Mailflare downloaded into `extensions/plugin-<id>` itself: that folder takes its versioned name, so nothing is downloaded twice. */
+/** Older BoomlyMail downloaded into `extensions/plugin-<id>` itself: that folder takes its versioned name, so nothing is downloaded twice. */
 function adoptPlainFolder(extensionsDir, id, active, manifest) {
 	if (isLink(active) || !existsSync(active)) return;
 	const target = manifest?.version ? join(extensionsDir, downloadFolder(id, manifest.version)) : null;

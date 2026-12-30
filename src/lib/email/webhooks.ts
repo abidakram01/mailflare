@@ -222,7 +222,7 @@ export async function sendTestDelivery(
 			messageId: "test",
 			from: "postmaster@example.com",
 			to: "inbox@example.com",
-			subject: "Boomly test delivery",
+			subject: "BoomlyMail test delivery",
 		},
 	});
 	const delivery = await createDelivery(db, hook.id, "message.inbound", body);
