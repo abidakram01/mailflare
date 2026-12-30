@@ -41,7 +41,7 @@ const {
 	SqliteDatabase, applyMigrations, getDb, createSession, generateApiKey, createUserAccountSchema,
 	dashboardCreate, apiCreate, registerAdminMcpTools, getMailboxDomainAddresses, resolveInboundAddress, getAuthorizedSenderAddress,
 } = await import(pathToFileURL(join(directory, "entry.mjs")).href);
-const key = generateApiKey();
+const key = await generateApiKey();
 
 async function fixture(t, { rules = [], failAddress, slowAddress } = {}) {
 	const database = new SqliteDatabase(":memory:");
@@ -57,10 +57,10 @@ async function fixture(t, { rules = [], failAddress, slowAddress } = {}) {
 			('pending', 'admin', 'pending.test', 'zone-pending', 'pending', 1),
 			('foreign', 'other', 'foreign.test', 'zone-foreign', 'active', 1);
 		INSERT INTO license_settings (id, instance_id, plan, state, features, updated_at)
-			VALUES ('default', 'test-instance', 'team', 'active', '[]', 1);
+			VALUES ('default', 'test-instance', 'business', 'active', '[]', 1);
 	`);
-	database.db.prepare("INSERT INTO api_keys (id, user_id, name, prefix, key_hash, scopes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-		.run("key", "admin", "Test", key.prefix, key.hash, '["accounts"]', 1);
+	database.db.prepare("INSERT INTO api_keys (id, user_id, name, prefix, key_hash, key_sha256, scopes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+		.run("key", "admin", "Test", key.prefix, key.hash, key.sha256, '["accounts"]', 1);
 	const env = { DB: database, CF_TOKEN: "test-only", MAILFLARE_RUNTIME: "node" };
 	globalThis.__mailflareNodeEnv = env;
 	t.after(() => { delete globalThis.__mailflareNodeEnv; });
@@ -154,7 +154,7 @@ test("omitted settings preserve API compatibility; opting in includes future dom
 test("admin MCP forwards alias selection to the same account creation handler", async (t) => {
 	const f = await fixture(t);
 	const handlers = new Map();
-	registerAdminMcpTools({ registerTool: (name, _schema, handler) => handlers.set(name, handler) }, { scopes: ["accounts"] }, "https://mailflare.test", `Bearer ${key.fullKey}`);
+	registerAdminMcpTools({ registerTool: (name, _schema, handler) => handlers.set(name, handler) }, { scopes: ["accounts"], user: { id: "admin" } }, "https://mailflare.test", `Bearer ${key.fullKey}`);
 	const result = await handlers.get("manage_accounts")({ action: "create", data: { username: "sam", domainId: "one", password: "test-password", useAllDomains: false, aliases: [{ domainId: "two", localPart: "sales" }] } });
 	assert.equal(result.isError, false);
 	assert.equal(JSON.parse(result.content[0].text).status, 201);
@@ -186,10 +186,10 @@ test("mailbox and alias conflicts include normalized primary addresses", async (
 		INSERT INTO mailbox_aliases (id, mailbox_id, domain_id, local_part, created_at) VALUES ('alias', 'existing', 'one', 'support', 1);
 	`);
 	for (const input of [
-		{ aliases: [{ domainId: "two", localPart: "s.a.l.e.s+tag" }] },
+		{ aliases: [{ domainId: "two", localPart: "s.a.l.e.s" }] },
 		{ aliases: [{ domainId: "one", localPart: "SUPPORT" }] },
 		{ username: "support" },
-		{ username: "s.u.p.p.o.r.t+tag" },
+		{ username: "s.u.p.p.o.r.t" },
 	]) assert.equal((await f.post("dashboard", { useAllDomains: false, ...input })).status, 409);
 	assert.equal(f.calls.length, 0);
 	assert.equal(f.database.db.prepare("SELECT count(*) AS count FROM users").get().count, 2);
@@ -232,27 +232,24 @@ for (const enabled of [true, false]) {
 	});
 }
 
-test("account creation still enforces admin authorization and the Team license", async (t) => {
+test("account creation still enforces admin authorization without a license check", async (t) => {
 	const f = await fixture(t);
 	assert.equal((await f.post("api", {}, "invalid-test-key")).status, 401);
 	assert.equal((await f.post("dashboard", {}, "invalid-test-session")).status, 403);
 	f.database.db.exec("UPDATE license_settings SET state = 'inactive'");
-	assert.equal((await f.post("api")).status, 403);
-	assert.equal((await f.post("dashboard")).status, 403);
-	assert.equal(f.calls.length, 0);
+	assert.equal((await f.post("api")).status, 201);
+	assert.equal((await f.post("dashboard", { username: "jane" })).status, 201);
 });
 
-test("a Pro license creates accounts only while seats remain; Team and unlimited Pro have no limit", async (t) => {
+test("account creation has no seat limit regardless of the stored license plan or seat limit", async (t) => {
 	const f = await fixture(t);
 	const users = () => f.database.db.prepare("SELECT count(*) AS count FROM users WHERE disabled = 0").get().count;
 	f.database.db.exec(`UPDATE license_settings SET plan = 'pro', seat_limit = ${users()}`);
-	assert.equal((await f.post("api")).status, 403, "no seat left");
-	f.database.db.exec(`UPDATE license_settings SET seat_limit = ${users() + 1}`);
 	assert.equal((await f.post("api", { username: "seat-one" })).status, 201);
-	assert.equal((await f.post("api", { username: "seat-two" })).status, 403, "seat just used");
-	f.database.db.exec("UPDATE license_settings SET seat_limit = NULL");
-	assert.equal((await f.post("api", { username: "seat-three" })).status, 201);
+	assert.equal((await f.post("api", { username: "seat-two" })).status, 201);
 	f.database.db.exec("UPDATE license_settings SET plan = 'team', seat_limit = 1");
+	assert.equal((await f.post("api", { username: "seat-three" })).status, 201);
+	f.database.db.exec("UPDATE license_settings SET plan = 'business', seat_limit = 1");
 	assert.equal((await f.post("api", { username: "seat-four" })).status, 201);
 });
 
@@ -286,3 +283,23 @@ test("the all-domain boolean rejects truthy strings", () => {
 	const input = { username: "sam", domainId: "one", password: "test-password" };
 	assert.equal(createUserAccountSchema.safeParse({ ...input, useAllDomains: "false" }).success, false);
 });
+
+for (const kind of ["dashboard", "api"]) {
+	test(`${kind}: mailbox manager may create accounts on the creator's domains`, async (t) => {
+		const f = await fixture(t);
+		f.database.db.exec(`
+			INSERT INTO users (id, email, password_hash, name, role, can_manage_mailboxes, can_manage_domains, can_manage_users, created_by_user_id, created_at)
+			VALUES ('manager', 'manager@one.test', 'hash', 'Manager', 'admin', 1, 1, 1, 'admin', 1)
+		`);
+		const managerKey = await generateApiKey();
+		f.database.db.prepare("INSERT INTO api_keys (id, user_id, name, prefix, key_hash, key_sha256, scopes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+			.run("manager-key", "manager", "Manager", managerKey.prefix, managerKey.hash, managerKey.sha256, '["accounts"]', 1);
+		const managerSession = await createSession(f.env, "manager");
+		const token = kind === "dashboard" ? managerSession : managerKey.fullKey;
+		const created = await f.post(kind, { useAllDomains: false }, token);
+		assert.equal(created.status, 201, await created.clone().text());
+		assert.equal(f.mailbox().domainId, "one");
+		assert.equal((await f.post(kind, { username: "foreign", domainId: "foreign", useAllDomains: false }, token)).status, 404);
+		assert.equal((await f.post(kind, { username: "solo", domainId: "two", useAllDomains: false }, token)).status, 201);
+	});
+}

@@ -1,4 +1,5 @@
-import { and, desc, eq } from "drizzle-orm";
+import { recordAccessDenied } from "@/lib/activity/record";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import type { getDb } from "@/db";
 import { domains, mailboxes, users } from "@/db/schema";
@@ -23,6 +24,8 @@ export function listAccountsForAdmin(db: Db) {
 			canManageMailboxes: users.canManageMailboxes,
 			canManageDomains: users.canManageDomains,
 			canManageUsers: users.canManageUsers,
+			calendarEnabled: users.calendarEnabled,
+			driveEnabled: users.driveEnabled,
 			createdAt: users.createdAt,
 			lastSignInAt: users.lastSignInAt,
 			deletedAt: users.deletedAt,
@@ -31,11 +34,29 @@ export function listAccountsForAdmin(db: Db) {
 		.orderBy(desc(users.createdAt));
 }
 
-export async function getDomainForAdmin(db: Db, adminUserId: string, domainId: string) {
+type DomainAdminActor = {
+	id: string;
+	canManageMailboxes: boolean;
+	createdByUserId: string | null;
+};
+
+/**
+ * Domains an admin may use for mailboxes and account addresses.
+ * Matches mailbox creation and the domains API: a mailbox manager created by
+ * another admin may use that creator's domains as well as their own.
+ */
+export function domainOwnerIdsForAdmin(actor: DomainAdminActor): string[] {
+	if (actor.canManageMailboxes && actor.createdByUserId) {
+		return [actor.id, actor.createdByUserId];
+	}
+	return [actor.id];
+}
+
+export async function getDomainForAdmin(db: Db, actor: DomainAdminActor, domainId: string) {
 	const [domain] = await db
 		.select()
 		.from(domains)
-		.where(and(eq(domains.id, domainId), eq(domains.userId, adminUserId)))
+		.where(and(eq(domains.id, domainId), inArray(domains.userId, domainOwnerIdsForAdmin(actor))))
 		.limit(1);
 	return domain ?? null;
 }
@@ -61,6 +82,8 @@ export function accountListItemFromUser(user: {
 	canManageMailboxes?: boolean;
 	canManageDomains?: boolean;
 	canManageUsers?: boolean;
+	calendarEnabled?: boolean;
+	driveEnabled?: boolean;
 	createdAt: Date;
 	lastSignInAt?: Date | null;
 	deletedAt?: Date | null;
@@ -77,10 +100,19 @@ export function accountListItemFromUser(user: {
 		canManageMailboxes: !!user.canManageMailboxes,
 		canManageDomains: !!user.canManageDomains,
 		canManageUsers: !!user.canManageUsers,
+		calendarEnabled: user.calendarEnabled !== false,
+		driveEnabled: user.driveEnabled !== false,
 		createdAt: user.createdAt,
 		lastSignInAt: user.lastSignInAt ?? null,
 		deletedAt: user.deletedAt ?? null,
 	};
+}
+
+/** Recovery addresses are personal; the list shows them only to an admin who manages users. */
+export function withoutAccountContacts<T extends { resetEmail?: string | null }>(item: T): Omit<T, "resetEmail"> {
+	const rest = { ...item };
+	delete rest.resetEmail;
+	return rest;
 }
 
 /** Admin session on an installation licensed for Team-only mailbox sharing. */
@@ -97,6 +129,7 @@ export async function requireTeamAdmin(request: Request) {
 	const env = getEnv();
 	try {
 		const user = await requireUser(env, request);
+		if (user.role !== "admin") await recordAccessDenied(env, user.id, "accounts", request);
 		assertAdmin(user);
 		if (!(await getLicenseEntitlements(env)).canManageAccounts) {
 			return {

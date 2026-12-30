@@ -1,6 +1,6 @@
-import { and, eq, inArray, ne } from "drizzle-orm";
+import { and, eq, getTableColumns, inArray, isNull, ne } from "drizzle-orm";
 import { getDb } from "@/db";
-import { pushDevices } from "@/db/schema";
+import { apiKeys, mcpKeyMailboxes, pushDevices, users } from "@/db/schema";
 import { newId } from "@/lib/ids";
 import type { NewMessageNotification } from "@/lib/realtime/types";
 import { encryptPreview, importApnsKey, signApnsJwt } from "./native-crypto";
@@ -75,14 +75,14 @@ export async function unregisterPushDevice(env: CloudflareEnv, apiKeyId: string)
 export async function buildApnsPayload(device: { publicKey: string | null; previews: boolean }, accountId: string, message: NewMessageNotification) {
 	const base = { v: 1, accountId, mailboxId: message.mailboxId };
 	if (!device.previews || !device.publicKey) {
-		return { aps: { alert: { title: "Mailflare", body: "New message" }, "mutable-content": 1, "content-available": 1, sound: "default", "thread-id": message.mailboxId }, mf: base };
+		return { aps: { alert: { title: "Boomly", body: "New message" }, "mutable-content": 1, "content-available": 1, sound: "default", "thread-id": message.mailboxId }, mf: base };
 	}
 	const preview = new TextEncoder().encode(
 		JSON.stringify({ from: message.from, fromName: message.fromName, subject: message.subject, messageId: message.messageId }),
 	);
 	return {
 		// Shown only if the extension cannot decrypt in time.
-		aps: { alert: { title: "Mailflare", body: "New message" }, "mutable-content": 1, "content-available": 1, sound: "default", "thread-id": message.mailboxId },
+		aps: { alert: { title: "Boomly", body: "New message" }, "mutable-content": 1, "content-available": 1, sound: "default", "thread-id": message.mailboxId },
 		mf: { ...base, enc: await encryptPreview(device.publicKey, preview) },
 	};
 }
@@ -91,7 +91,17 @@ export async function buildApnsPayload(device: { publicKey: string | null; previ
 export async function sendNativePush(env: CloudflareEnv, userIds: string[], message: NewMessageNotification): Promise<void> {
 	if (userIds.length === 0) return;
 	const db = getDb(env);
-	const devices = await db.select().from(pushDevices).where(inArray(pushDevices.userId, userIds));
+	const registered = await db
+		.select({ ...getTableColumns(pushDevices), mailboxScoped: apiKeys.mailboxScopeEnabled })
+		.from(pushDevices)
+		.innerJoin(users, eq(pushDevices.userId, users.id))
+		.innerJoin(apiKeys, eq(pushDevices.apiKeyId, apiKeys.id))
+		.where(and(inArray(pushDevices.userId, userIds), eq(users.disabled, false), isNull(users.deletedAt)));
+	// A key limited to some mailboxes is told about mail in those only.
+	const allowedKeys = registered.some((device) => device.mailboxScoped)
+		? new Set((await db.select({ keyId: mcpKeyMailboxes.keyId }).from(mcpKeyMailboxes).where(eq(mcpKeyMailboxes.mailboxId, message.mailboxId))).map((row) => row.keyId))
+		: null;
+	const devices = registered.filter((device) => !device.mailboxScoped || allowedKeys?.has(device.apiKeyId));
 	if (devices.length === 0) {
 		console.info(`Native push: no registered devices for ${userIds.length} user(s)`);
 		return;
