@@ -1,0 +1,122 @@
+name: Boomly upstream sync
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/boomly-upstream-sync.yml"
+      - ".github/boomly/custom.patch"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: boomly-upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout boomly branch
+        uses: actions/checkout@v4
+        with:
+          ref: boomly
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check latest upstream release
+        id: prepare
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api repos/coworkinc/mailflare/releases/latest > /tmp/latest.json
+          TAG=$(node -p "JSON.parse(require('fs').readFileSync('/tmp/latest.json', 'utf8')).tag_name")
+          LATEST=${TAG#v}
+          CURRENT=$(node -p "require('./package.json').version")
+          echo "Upstream latest: $TAG; current boomly: v$CURRENT"
+          if node -e "const [a,b] = process.argv.slice(1).map(v => v.split('.').map(Number)); const newer = a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] || (a[1] === b[1] && a[2] > b[2]))); process.exit(newer ? 0 : 1)" "$LATEST" "$CURRENT"; then
+            echo "have_update=true" >> "$GITHUB_OUTPUT"
+            echo "new_tag=$TAG" >> "$GITHUB_OUTPUT"
+          else
+            echo "have_update=false" >> "$GITHUB_OUTPUT"
+            echo "Boomly is already at upstream $TAG."
+            exit 0
+          fi
+
+          rm -rf /tmp/upstream
+          git clone --quiet https://github.com/coworkinc/mailflare.git /tmp/upstream
+          cd /tmp/upstream
+          git fetch --tags --force --quiet
+          git checkout --quiet "$TAG"
+          set +e
+          git apply --3way "$GITHUB_WORKSPACE/.github/boomly/custom.patch" > /tmp/apply.log 2>&1
+          APPLY_RC=$?
+          set -e
+          if [ "$APPLY_RC" -ne 0 ]; then
+            echo "apply_failed=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "Upstream \`$TAG\` could not be merged automatically into \`boomly\` because the Boomly custom patch did not apply cleanly."
+              echo ""
+              echo "The workflow did not push anything. Resolve this manually in the Boomly branch, keeping the license unlock and Boomly branding."
+              echo ""
+              echo '```'
+              tail -120 /tmp/apply.log
+              echo '```'
+            } > /tmp/issue.md
+            exit 0
+          fi
+          echo "apply_failed=false" >> "$GITHUB_OUTPUT"
+
+      - name: Report merge conflict
+        if: steps.prepare.outputs.apply_failed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TITLE="Boomly upstream sync needs manual merge: ${{ steps.prepare.outputs.new_tag }}"
+          EXISTING=$(gh issue list --state open --search "$TITLE in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body-file /tmp/issue.md
+          else
+            gh issue create --title "$TITLE" --body-file /tmp/issue.md
+          fi
+          exit 1
+
+      - name: Merge upstream and verify
+        if: steps.prepare.outputs.have_update == 'true' && steps.prepare.outputs.apply_failed == 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          rm -rf /tmp/boomly-automation && mkdir -p /tmp/boomly-automation
+          cp -a .github/boomly /tmp/boomly-automation/boomly
+          cp .github/workflows/boomly-upstream-sync.yml /tmp/boomly-automation/boomly-upstream-sync.yml
+          rsync -a --delete --exclude='.git' /tmp/upstream/ ./
+          mkdir -p .github/boomly .github/workflows
+          cp -a /tmp/boomly-automation/boomly/. .github/boomly/
+          cp /tmp/boomly-automation/boomly-upstream-sync.yml .github/workflows/boomly-upstream-sync.yml
+          rm -f .github/workflows/deploy-update.yml
+          npm ci --no-audit --no-fund
+          npm run lint
+          npm run build
+          node --test tests/*.test.mjs
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to commit after merge."
+            exit 0
+          fi
+          git config user.name "Boomly Upstream Sync"
+          git config user.email "abidakram01@users.noreply.github.com"
+          git commit -m "Sync upstream Mailflare ${{ steps.prepare.outputs.new_tag }} into boomly"
+          git push origin HEAD:boomly
