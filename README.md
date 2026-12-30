@@ -127,7 +127,7 @@ You need:
 
 Steps:
 
-1. Click the button below. Keep the app name `mailflare`, or the app breaks.
+1. Click the button below. Keep the app name `boomlymail`, or the app breaks.
 2. Add your `CF_TOKEN` when asked.
 3. Open the app at `/setup` and create your admin account.
 4. Add a domain from the same Cloudflare account.
@@ -195,7 +195,7 @@ Install BoomlyMail for me from https://github.com/coworkinc/mailflare.
    in docs/deploy-cloudflare.md) and a runtime token for CF_TOKEN (use the "Create it
    here" link in the README). Ask me to paste them using a secret input, then fill
    them in yourself. Never print them, commit them, or pass them as command arguments.
-4. Deploy with my choices. Keep the Worker name exactly "mailflare" on Cloudflare.
+4. Deploy with my choices. Keep the Worker name exactly "boomlymail" on Cloudflare.
    Do not run remote database migrations yourself. The /setup page does that.
 5. Give me the app URL and anything I still need to do. I will open /setup, create
    the admin account and connect my domain.

@@ -41,7 +41,7 @@ Copy the token secret only. Do not add `Bearer` and do not use the token ID. The
    [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/coworkinc/mailflare)
 
 2. Choose the account that owns your domain.
-3. Set the app name to exactly `mailflare`. **Do not rename it.**
+3. Set the app name to exactly `boomlymail`. **Do not rename it.**
 4. Add `CF_TOKEN` when asked for runtime variables or secrets. It differs from the token Cloudflare uses to deploy.
 5. Start the deployment and wait for it to finish.
 
@@ -92,7 +92,7 @@ in a command argument or a tracked file. Use the deployment token only for Wrang
 authentication (CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID).
 
 Read README.md, docs/deploy-cloudflare.md, and wrangler.jsonc first. Keep the Worker name
-exactly mailflare. In the selected account, create or reuse the D1 database
+exactly boomlymail. In the selected account, create or reuse the D1 database
 mailflare, R2 bucket mailflare-raw, and Queues mailflare-inbound,
 mailflare-outbound, and mailflare-agent. Set the D1 database_id in the local
 Wrangler config without committing that account-specific ID. Install dependencies,

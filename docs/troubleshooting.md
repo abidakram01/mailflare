@@ -103,8 +103,8 @@ A sending-only key cannot add domains or webhooks. Do one of:
 
 For Cloudflare receiving, check that:
 
-1. The Worker is named `mailflare`.
-2. `services[].service` in `wrangler.jsonc` is also `mailflare`.
+1. The Worker is named `boomlymail`.
+2. `services[].service` in `wrangler.jsonc` is also `boomlymail`.
 3. Email Routing is enabled for the domain.
 4. The mailbox has a routing rule pointing to the Worker.
 

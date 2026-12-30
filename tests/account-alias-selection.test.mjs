@@ -215,7 +215,7 @@ test("database failures leave no partial account, aliases, or routing rules", as
 });
 
 function workerRule(id, address, enabled) {
-	return { id, zoneId: "zone-one", enabled, name: "Existing route", priority: 20, actions: [{ type: "worker", value: ["mailflare"] }], matchers: [{ type: "literal", field: "to", value: address }] };
+	return { id, zoneId: "zone-one", enabled, name: "Existing route", priority: 20, actions: [{ type: "worker", value: ["boomlymail"] }], matchers: [{ type: "literal", field: "to", value: address }] };
 }
 
 for (const enabled of [true, false]) {

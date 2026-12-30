@@ -1,5 +1,5 @@
 diff --git a/README.md b/README.md
-index b936ad9..f5e467e 100644
+index b936ad9..9852830 100644
 --- a/README.md
 +++ b/README.md
 @@ -1,15 +1,15 @@
@@ -64,6 +64,15 @@ index b936ad9..f5e467e 100644
  
  ## File storage
  
+@@ -127,7 +127,7 @@ You need:
+ 
+ Steps:
+ 
+-1. Click the button below. Keep the app name `mailflare`, or the app breaks.
++1. Click the button below. Keep the app name `boomlymail`, or the app breaks.
+ 2. Add your `CF_TOKEN` when asked.
+ 3. Open the app at `/setup` and create your admin account.
+ 4. Add a domain from the same Cloudflare account.
 @@ -180,7 +180,7 @@ Next: [self-hosting guide](docs/deploy-docker.md).
  Paste this into an AI agent that has terminal access (Claude Code, Codex, Cursor and similar):
  
@@ -73,6 +82,15 @@ index b936ad9..f5e467e 100644
  
  1. Read README.md and the guides in docs/ first.
  2. Ask me these, one at a time. Offer the default (first option) and let me choose:
+@@ -195,7 +195,7 @@ Install Mailflare for me from https://github.com/coworkinc/mailflare.
+    in docs/deploy-cloudflare.md) and a runtime token for CF_TOKEN (use the "Create it
+    here" link in the README). Ask me to paste them using a secret input, then fill
+    them in yourself. Never print them, commit them, or pass them as command arguments.
+-4. Deploy with my choices. Keep the Worker name exactly "mailflare" on Cloudflare.
++4. Deploy with my choices. Keep the Worker name exactly "boomlymail" on Cloudflare.
+    Do not run remote database migrations yourself. The /setup page does that.
+ 5. Give me the app URL and anything I still need to do. I will open /setup, create
+    the admin account and connect my domain.
 @@ -230,7 +230,7 @@ A schema change needs a migration for each database type. See [migrations](docs/
  
  ## Documentation
@@ -316,7 +334,7 @@ index 056686f..678df81 100644
  1. Set `BACKUP_RECOVERY_SECRET` to a random secret of at least 32 characters.
  2. Open `/backup-recovery` and enter the secret to restore the saved copy.
 diff --git a/docs/deploy-cloudflare.md b/docs/deploy-cloudflare.md
-index 8677451..162995d 100644
+index 8677451..ac4eb32 100644
 --- a/docs/deploy-cloudflare.md
 +++ b/docs/deploy-cloudflare.md
 @@ -1,6 +1,6 @@
@@ -336,6 +354,15 @@ index 8677451..162995d 100644
 +`CF_TOKEN` is a scoped Cloudflare API token that BoomlyMail uses while it runs.
  
  Quickest way: [create the token with the permissions already filled in](https://dash.cloudflare.com/?to=/:account/api-tokens&permissionGroupKeys=%5B%7B%22key%22%3A%225df633d6b41c42bcaf5b4a62b9d14b64%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dc44f27f48ab405392a5f69fe822bd01%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22e4589eb09e63436686cd64252a3aebeb%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22c4df38be41c247b3b4b7702e76eadae0%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%2279b3ec0d10ce4148a8f8bdc0cc5f97f2%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%223030687196b94b638145a3953da2b699%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%224755a26eedb94da69e1066d98aa820be%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22c8fed203ed3043cba015a93ad1616f1f%22%2C%22type%22%3A%22read%22%7D%5D&name=mailflare-runtime), then pick the domains it covers. Or follow the manual steps:
+ 
+@@ -41,7 +41,7 @@ Copy the token secret only. Do not add `Bearer` and do not use the token ID. The
+    [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/coworkinc/mailflare)
+ 
+ 2. Choose the account that owns your domain.
+-3. Set the app name to exactly `mailflare`. **Do not rename it.**
++3. Set the app name to exactly `boomlymail`. **Do not rename it.**
+ 4. Add `CF_TOKEN` when asked for runtime variables or secrets. It differs from the token Cloudflare uses to deploy.
+ 5. Start the deployment and wait for it to finish.
  
 @@ -50,13 +50,13 @@ Copy the token secret only. Do not add `Bearer` and do not use the token ID. The
  To use another database than D1, first set `DATABASE_URL` (and `DATABASE_DRIVER` if it cannot be guessed) as a Worker variable or secret (see [databases](databases.md)).
@@ -362,7 +389,7 @@ index 8677451..162995d 100644
  | Resend or Amazon SES | Add the credentials, then run setup on the domain page ([providers](providers.md)) |
  
  Every domain still needs `CF_TOKEN`, because Cloudflare manages its DNS. For Resend or SES **receiving**, first set `APP_URL` to the app's public HTTPS address.
-@@ -85,7 +85,7 @@ Paste the prompt below into an agent with terminal access. Give it your account
+@@ -85,14 +85,14 @@ Paste the prompt below into an agent with terminal access. Give it your account
  See Cloudflare's [token permissions](https://developers.cloudflare.com/fundamentals/api/reference/permissions/) and [Workers roles](https://developers.cloudflare.com/workers/authorization/workers/).
  
  ```text
@@ -371,6 +398,14 @@ index 8677451..162995d 100644
  Ask me for my Cloudflare account ID, a scoped deployment API token, and a separate
  runtime CF_TOKEN through a secret input. Never print, commit, or place either token
  in a command argument or a tracked file. Use the deployment token only for Wrangler
+ authentication (CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID).
+ 
+ Read README.md, docs/deploy-cloudflare.md, and wrangler.jsonc first. Keep the Worker name
+-exactly mailflare. In the selected account, create or reuse the D1 database
++exactly boomlymail. In the selected account, create or reuse the D1 database
+ mailflare, R2 bucket mailflare-raw, and Queues mailflare-inbound,
+ mailflare-outbound, and mailflare-agent. Set the D1 database_id in the local
+ Wrangler config without committing that account-specific ID. Install dependencies,
 @@ -138,7 +138,7 @@ Optional sign-in through your own OpenID Connect provider. Set the `COWORKINC_OI
  
  ## Database backups
@@ -381,7 +416,7 @@ index 8677451..162995d 100644
  - Redeploy with `npm run deploy` when the cron trigger is added or changed.
  - Upgrading an old installation? After the cron trigger works, you can remove the old Workflow. This deletes its run history, not your backup files or backup list.
 diff --git a/docs/deploy-docker.md b/docs/deploy-docker.md
-index fe8f270..fa91a3e 100644
+index fe8f270..59d8de5 100644
 --- a/docs/deploy-docker.md
 +++ b/docs/deploy-docker.md
 @@ -1,6 +1,6 @@
@@ -402,6 +437,15 @@ index fe8f270..fa91a3e 100644
  
  ## Automatic DNS setup (optional)
  
+@@ -167,7 +167,7 @@ Migrations run at startup. If one fails, the container exits; see the logs. To r
+ | `APP_URL` | request origin | Public URL. Browser changes must come from this origin. **Required for password reset**; also for read receipts, unless the domain has a tracking host. |
+ | `TRUST_PROXY` | unset | `1` trusts `X-Forwarded-For` and `X-Forwarded-Proto` from your proxy. Without `APP_URL`, the same-origin check uses `Host` plus that scheme. |
+ | `MAX_HTTP_HEADER_SIZE` | `65536` | Largest request headers in bytes (minimum 16384). The email relay needs room for long header chains; too small gives error 431. |
+-| `CF_EMAIL_WORKER_NAME` | `mailflare` | Worker that new Email Routing rules target. If you change it, recreate rules that target `mailflare`. |
++| `CF_EMAIL_WORKER_NAME` | `boomlymail` | Worker that new Email Routing rules target. If you change it, recreate rules that target `boomlymail`. |
+ | `TURNSTILE_SECRET_KEY` | unset | Bot protection on login and reset forms (needs `NEXT_PUBLIC_TURNSTILE_SITE_KEY` at build time) |
+ 
+ ### Database and storage
 diff --git a/docs/deploy-vercel.md b/docs/deploy-vercel.md
 index c6c2592..4de1107 100644
 --- a/docs/deploy-vercel.md
@@ -1118,7 +1162,7 @@ index 78aa349..5aaaec0 100644
  ## Control the filter
  
 diff --git a/docs/troubleshooting.md b/docs/troubleshooting.md
-index 81734a6..e78eb96 100644
+index 81734a6..3f0c166 100644
 --- a/docs/troubleshooting.md
 +++ b/docs/troubleshooting.md
 @@ -1,6 +1,6 @@
@@ -1146,6 +1190,17 @@ index 81734a6..e78eb96 100644
 +Only one service can own a domain's MX records. BoomlyMail shows the records it would replace and waits for your confirmation.
  
  > **Warning:** Confirming deletes those records. Your previous provider stops receiving mail for the domain.
+ 
+@@ -103,8 +103,8 @@ A sending-only key cannot add domains or webhooks. Do one of:
+ 
+ For Cloudflare receiving, check that:
+ 
+-1. The Worker is named `mailflare`.
+-2. `services[].service` in `wrangler.jsonc` is also `mailflare`.
++1. The Worker is named `boomlymail`.
++2. `services[].service` in `wrangler.jsonc` is also `boomlymail`.
+ 3. Email Routing is enabled for the domain.
+ 4. The mailbox has a routing rule pointing to the Worker.
  
 diff --git a/docs/usage/README.md b/docs/usage/README.md
 index 6f6b77c..f517295 100644
@@ -15410,6 +15465,17 @@ index 3d8963e..ce8b304 100644
  		...(organizerLine),
  		...attendeeLines,
  		...(rule ? [rule] : []),
+diff --git a/src/lib/cloudflare-api-utils.ts b/src/lib/cloudflare-api-utils.ts
+index 80e6e4e..61d6006 100644
+--- a/src/lib/cloudflare-api-utils.ts
++++ b/src/lib/cloudflare-api-utils.ts
+@@ -64,5 +64,5 @@ export function getCloudflareAuthHint(errors: CfApiError[], path = "") {
+ }
+ 
+ export function getEmailWorkerName(env?: { CF_EMAIL_WORKER_NAME?: string }): string {
+-	return env?.CF_EMAIL_WORKER_NAME?.trim() || "mailflare";
++	return env?.CF_EMAIL_WORKER_NAME?.trim() || "boomlymail";
+ }
 diff --git a/src/lib/dav/apple-profile-utils.ts b/src/lib/dav/apple-profile-utils.ts
 index 3c76073..f0255c9 100644
 --- a/src/lib/dav/apple-profile-utils.ts
@@ -16666,9 +16732,18 @@ index 1c83ee4..3ae2ad9 100644
   * driver provides (run a statement with parameters, return rows). The executor's `dialect` must be the dialect the
   * address says (`postgres://` PostgreSQL, `mysql://` MySQL, `libsql://` or `file:` SQLite) or `MAILFLARE_DB_DIALECT`.
 diff --git a/tests/account-alias-selection.test.mjs b/tests/account-alias-selection.test.mjs
-index 3dc730c..907eb9d 100644
+index 3dc730c..e5513aa 100644
 --- a/tests/account-alias-selection.test.mjs
 +++ b/tests/account-alias-selection.test.mjs
+@@ -215,7 +215,7 @@ test("database failures leave no partial account, aliases, or routing rules", as
+ });
+ 
+ function workerRule(id, address, enabled) {
+-	return { id, zoneId: "zone-one", enabled, name: "Existing route", priority: 20, actions: [{ type: "worker", value: ["mailflare"] }], matchers: [{ type: "literal", field: "to", value: address }] };
++	return { id, zoneId: "zone-one", enabled, name: "Existing route", priority: 20, actions: [{ type: "worker", value: ["boomlymail"] }], matchers: [{ type: "literal", field: "to", value: address }] };
+ }
+ 
+ for (const enabled of [true, false]) {
 @@ -232,30 +232,25 @@ for (const enabled of [true, false]) {
  	});
  }
@@ -16836,6 +16911,23 @@ index 615bf5c..1c9ec48 100644
  });
  
  test("a second update to the same target changes nothing and makes no commit, so no extra build starts", () => {
+diff --git a/tests/email-worker-name.test.mjs b/tests/email-worker-name.test.mjs
+index beb016d..82bd63c 100644
+--- a/tests/email-worker-name.test.mjs
++++ b/tests/email-worker-name.test.mjs
+@@ -6,9 +6,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
+ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+ const { getEmailWorkerName } = await import(pathToFileURL(join(root, "src/lib/cloudflare-api-utils.ts")).href);
+ 
+-test("getEmailWorkerName defaults to mailflare", () => {
+-	assert.equal(getEmailWorkerName({}), "mailflare");
+-	assert.equal(getEmailWorkerName({ CF_EMAIL_WORKER_NAME: "  " }), "mailflare");
++test("getEmailWorkerName defaults to boomlymail", () => {
++	assert.equal(getEmailWorkerName({}), "boomlymail");
++	assert.equal(getEmailWorkerName({ CF_EMAIL_WORKER_NAME: "  " }), "boomlymail");
+ });
+ 
+ test("getEmailWorkerName honours CF_EMAIL_WORKER_NAME", () => {
 diff --git a/tests/i18n.test.mjs b/tests/i18n.test.mjs
 index 134a842..da378fa 100644
 --- a/tests/i18n.test.mjs
@@ -17077,3 +17169,45 @@ index 7355529..c2f53ec 100644
  	assert.deepEqual(parseSystemFrom('"My App" <a@b.co>'), { address: "a@b.co", name: "My App", hostname: "b.co" });
  	assert.equal(parseSystemFrom("not an address"), null);
  	assert.equal(parseSystemFrom(""), null);
+diff --git a/wrangler.jsonc b/wrangler.jsonc
+index 4932b7e..80a81b2 100644
+--- a/wrangler.jsonc
++++ b/wrangler.jsonc
+@@ -1,6 +1,6 @@
+ {
+ 	"$schema": "node_modules/wrangler/config-schema.json",
+-	"name": "mailflare",
++	"name": "boomlymail",
+ 	"main": "./worker.ts",
+ 	"compatibility_date": "2026-05-20",
+ 	"keep_vars": true,
+@@ -18,7 +18,7 @@
+ 	"services": [
+ 		{
+ 			"binding": "WORKER_SELF_REFERENCE",
+-			"service": "mailflare",
++			"service": "boomlymail",
+ 		},
+ 	],
+ 	"durable_objects": {
+diff --git a/wrangler.jsonc.example b/wrangler.jsonc.example
+index f380a59..07589b8 100644
+--- a/wrangler.jsonc.example
++++ b/wrangler.jsonc.example
+@@ -1,6 +1,6 @@
+ {
+ 	"$schema": "node_modules/wrangler/config-schema.json",
+-	"name": "mailflare",
++	"name": "boomlymail",
+ 	"main": "./worker.ts",
+ 	"compatibility_date": "2026-05-20",
+ 	"compatibility_flags": [
+@@ -17,7 +17,7 @@
+ 	"services": [
+ 		{
+ 			"binding": "WORKER_SELF_REFERENCE",
+-			"service": "mailflare",
++			"service": "boomlymail",
+ 		},
+ 	],
+ 	"triggers": {
